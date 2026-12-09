@@ -1,12 +1,14 @@
 <!doctype html><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClickUp</title>
-<style>body{font:15px system-ui,sans-serif;color:#334155;margin:24px}a{color:#4f46e5}#m{margin-top:6px;color:#64748b}</style>
-<p id=s>Открываю ClickUp… <a id=a>веб-версия</a></p><p id=m></p>
+<style>body{font:15px system-ui,sans-serif;color:#334155;margin:24px}a{color:#4f46e5}#m{margin-top:6px;color:#64748b}#b{display:inline-block;margin:14px 0 4px;padding:14px 26px;background:#7b68ee;color:#fff;border-radius:10px;font-size:17px;font-weight:600;text-decoration:none}</style>
+<p id=s>Открываю ClickUp… <a id=a>веб-версия</a></p><p><a id=b href="#">Открыть в приложении ClickUp</a></p><p id=m></p>
 <script>
 /* t7401u: открыли приложение (clickup://) → эта служебная вкладка закрывается сама. Веб-версия по ссылке открывается в этой же вкладке и вкладка НЕ закрывается.
    Закрываем, когда приложение забрало фокус (blur/скрыта) или через ~1.4 с; если фокус так и не ушёл (приложения нет / ждёт подтверждения браузера) — остаёмся и показываем подсказку. */
 var t = new URLSearchParams(location.search).get('t') || '';
 var web = 'https://app.clickup.com/t/' + t;
 document.getElementById('a').href = web;
+/* t10329u: запасная кнопка — клик пользователя браузер (Dia) пропускает в приложение даже если автопереход заблокирован */
+document.getElementById('b').href = 'clickup://t/' + t;
 if (/^[A-Za-z0-9]+$/.test(t)) {
   var gone = false, done = false;
   var mark = function () { gone = true; };
