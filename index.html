@@ -10,25 +10,23 @@ document.getElementById('a').href = web;
 /* t10329u: запасная кнопка — клик пользователя браузер (Dia) пропускает в приложение даже если автопереход заблокирован */
 document.getElementById('b').href = 'clickup://t/' + t;
 if (/^[A-Za-z0-9]+$/.test(t)) {
-  var gone = false, done = false;
-  var mark = function () { gone = true; };
-  addEventListener('blur', mark); addEventListener('pagehide', mark);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) mark(); });
-  var away = function () { return gone || document.hidden || !document.hasFocus(); };
+  /* t10664u: не закрываемся от blur — иначе вкладка исчезала, пока висит диалог браузера «Открыть ClickUp? / Всегда разрешать».
+     Закрываем только когда вкладка реально ушла в фон (приложение открылось) и пробыла там 10 с; вернулся на вкладку — не закрываем. */
+  var done = false, timer = null;
   var closeNow = function () {
-    if (done) return; done = true;
+    if (done || !document.hidden) return; done = true;
     try { window.close(); } catch (e) {}
-    setTimeout(function () { // браузер не дал закрыть (вкладка открыта не ссылкой/скриптом) — подсказка
+    setTimeout(function () {
       document.getElementById('s').innerHTML = 'ClickUp открыт в приложении. <b>Эту вкладку можно закрыть.</b> <a href="' + web + '">Открыть в вебе</a>';
     }, 400);
   };
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (!timer) timer = setTimeout(closeNow, 10000); }
+    else if (timer) { clearTimeout(timer); timer = null; }
+  });
   location.href = 'clickup://t/' + t;
   setTimeout(function () {
-    if (away()) return closeNow();
-    var n = 0, iv = setInterval(function () { // фокус ещё у вкладки: подождать, не диалог ли «открыть приложение?»
-      if (away()) { clearInterval(iv); closeNow(); }
-      else if (++n >= 20) { clearInterval(iv); document.getElementById('m').innerHTML = 'Приложение не открылось? <a href="' + web + '">Открыть задачу в веб-версии</a>'; }
-    }, 200);
-  }, 1400);
+    if (!document.hidden) document.getElementById('m').innerHTML = 'Если браузер спросил — отметь «Всегда разрешать» и нажми «Открыть». Приложение не открылось? <a href="' + web + '">Открыть задачу в веб-версии</a>';
+  }, 4000);
 }
 </script>
